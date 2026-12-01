@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "dgSpecHash": "6lHK9AMeULU=",
+  "success": true,
+  "projectFilePath": "C:\\Users\\peter\\OneDrive - BYU-Idaho\\2026_fall\\210_131_project\\hollowmind\\WebRPG\\WebRPG.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\peter\\.nuget\\packages\\microsoft.aspnetcore.openapi\\10.0.12\\microsoft.aspnetcore.openapi.10.0.12.nupkg.sha512",
+    "C:\\Users\\peter\\.nuget\\packages\\microsoft.openapi\\2.12.0\\microsoft.openapi.2.12.0.nupkg.sha512"
+  ],
+  "logs": []
+}
