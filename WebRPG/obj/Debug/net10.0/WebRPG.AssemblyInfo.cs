@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("WebRPG")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+7fe5d9b9c7c1859aa4f710200b00f8421061937ab85d5e41c97eda6c46651345")]
 [assembly: System.Reflection.AssemblyProductAttribute("WebRPG")]
 [assembly: System.Reflection.AssemblyTitleAttribute("WebRPG")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

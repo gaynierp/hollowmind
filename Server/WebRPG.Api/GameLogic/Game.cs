@@ -1,0 +1,6 @@
+namespace WebRPG.Api.GameLogic;
+
+public class Game
+{
+}
+

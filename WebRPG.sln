@@ -3,7 +3,7 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WebRPG", "WebRPG\WebRPG.csproj", "{2918C0FB-0A9C-415B-B368-D1BED41F7268}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WebRPG.Api", "Server\WebRPG.Api\WebRPG.Api.csproj", "{2918C0FB-0A9C-415B-B368-D1BED41F7268}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

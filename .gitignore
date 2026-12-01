@@ -1,0 +1,8 @@
+# .NET build output
+**/bin/
+**/obj/
+
+# Local VS Code files
+.vscode/*
+!.vscode/settings.json
+
