@@ -28,7 +28,41 @@ public class Game
     // 5. Return the updated state to the controller.
     public object ProcessAction(string action)
     {
-        return new { action, message = "Not implemented: process this action." };
+        EnsureStarted();
+    
+        Enemy? targetEnemy = _level!
+            .GetEnemies()
+            .FirstOrDefault(enemy => enemy.IsAlive());
+    
+        if (targetEnemy is null)
+        {
+            return new
+            {
+                message = "All enemies are defeated.",
+                state = _gameState!.GetStateInformation()
+            };
+        }
+    
+        string result;
+    
+        if (action == "attack")
+        {
+            result = _combatSystem.PlayerAttack(
+                _gameState!.Player,
+                targetEnemy);
+        }
+        else
+        {
+            result = "Unknown action.";
+        }
+    
+        _gameState!.UpdateState();
+    
+        return new
+        {
+            message = result,
+            state = _gameState.GetStateInformation()
+        };
     }
 
     // STEPS TO CHECK THE GAME:

@@ -6,6 +6,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <!-- The local OneDrive/Git setup provides an invalid Source Link revision. -->
     <EnableSourceLink>false</EnableSourceLink>
+    <!-- Local environment cannot reach api.nuget.org for vulnerability auditing. -->
+    <NuGetAudit>false</NuGetAudit>
   </PropertyGroup>
 
   <ItemGroup>

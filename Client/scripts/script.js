@@ -60,7 +60,27 @@ async function sendAction(action) {
   // 2. Call fetch(`${API_BASE_URL}/action`, { method: "POST", headers, body }).
   // 3. Await the JSON response and replace gameState with it.
   // 4. Send "attack" for the Knight's sword slash, but never send movement every frame.
-  console.log(`Not implemented: send action ${action}`);
+  //   I had AI help me with this
+  try {
+    const response = await fetch(API_BASE_URL + "/action", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        action: action,
+      }),
+    });
+    if (!response.ok) {
+      console.log("This is an error in the senAction method.");
+    }
+
+    const gameResult = await response.json();
+    gameState = gameResult.state;
+    console.log(gameResult.message);
+  } catch (error) {
+    console.log("There is an error in the sendAction catch block.");
+  }
 }
 
 async function resetGame() {
@@ -135,4 +155,3 @@ function drawPlaceholder() {
   context.font = "24px sans-serif";
   context.fillText("Next step: draw the Hollowmind level", 30, 50);
 }
-
