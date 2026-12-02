@@ -5,30 +5,50 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Hollowmind Web RPG</title>
     <link rel="stylesheet" href="styles/styles.css" />
-    <!-- TODO: Load the JavaScript after the page elements are available. -->
+    <!-- STEPS:
+         1. Keep defer so the script waits until the HTML has been parsed.
+         2. Keep the path pointed at scripts/script.js.
+         3. Put the DOMContentLoaded setup code in that JavaScript file. -->
     <script src="scripts/script.js" defer></script>
   </head>
   <body>
-    <!-- TODO: Add the character-selection screen and Knight/Rogue/Mage buttons. -->
+    <!-- The MVP uses one playable character: the Knight. -->
     <main id="game-app">
       <section id="character-selection" aria-labelledby="selection-title">
         <h1 id="selection-title">Hollowmind</h1>
-        <p id="selection-instructions">Choose a character to begin.</p>
-        <!-- TODO: Add character buttons that call the JavaScript selection function. -->
-        <div id="character-options"></div>
+        <p id="selection-instructions">Press start to play as the Knight.</p>
+        <!-- STEPS:
+             1. Keep one button because the MVP has only the Knight.
+             2. In JavaScript, find this button with getElementById(...).
+             3. Add a click listener that calls startGame(). -->
+        <div id="character-options">
+          <button id="start-game-button" type="button">Start as Knight</button>
+        </div>
       </section>
 
       <section id="game-screen" hidden aria-label="Game screen">
-        <!-- TODO: Add health, lives, and game-status elements. -->
+        <!-- STEPS:
+             1. Put the Knight's current health and maximum health in player-status.
+             2. Put the number of lives in player-status.
+             3. Put short messages such as "You won" or "Game over" in game-status.
+             4. Update these elements whenever C# returns a new game state. -->
         <div id="player-status"></div>
         <div id="game-status" role="status"></div>
 
-        <!-- TODO: Draw the side-scrolling level inside this canvas. -->
+        <!-- STEPS:
+             1. Find this canvas in script.js with querySelector("#game-canvas").
+             2. Get its 2D context with canvas.getContext("2d").
+             3. Draw the background, platforms, Knight, and three enemies each frame.
+             4. Keep the canvas coordinate size at 960 by 540 while CSS makes it responsive. -->
         <canvas id="game-canvas" width="960" height="540">
           Your browser does not support the canvas element.
         </canvas>
 
-        <!-- TODO: Add attack, stomp, and restart controls for keyboard and touch users. -->
+        <!-- STEPS:
+             1. Add an attack button for keyboard and touch users.
+             2. Add a restart button that calls the reset API endpoint.
+             3. Add optional left, right, and jump buttons for mobile users.
+             4. Give every button an id so script.js can attach an event listener. -->
         <div id="game-controls"></div>
       </section>
     </main>

@@ -1,6 +1,9 @@
 namespace WebRPG.Api.Models;
 
-// TODO: This class demonstrates inheritance and polymorphism.
+// STEPS THIS CLASS DEMONSTRATES:
+// 1. GoblinEnemy inherits shared fields and methods from Enemy.
+// 2. The Goblin uses lower health, weaker attacks, and faster movement.
+// 3. A Goblin can be stored in the same List<Enemy> as a SkeletonEnemy.
 public class GoblinEnemy : Enemy
 {
     public GoblinEnemy(string name = "Goblin")
@@ -8,10 +11,15 @@ public class GoblinEnemy : Enemy
     {
     }
 
-    // TODO: Give goblins their own attack behavior when the game rules are decided.
+    // STEPS TO CUSTOMIZE GOBLIN ATTACKING:
+    // 1. Decide what makes a Goblin attack different from a Skeleton.
+    // 2. Use CombatSystem for the damage calculation.
+    // 3. Keep this override small and specific to Goblin behavior.
     public override void AttackPlayer(Player player)
     {
-        // TODO: Use CombatSystem for the shared damage calculation.
+        // STEPS:
+        // 1. Call the shared enemy attack rule from CombatSystem.
+        // 2. Pass this Goblin and the player as the two arguments.
     }
 
     public override string GetEnemyInformation() =>

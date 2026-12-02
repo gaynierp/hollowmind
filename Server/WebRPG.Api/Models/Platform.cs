@@ -1,6 +1,10 @@
 namespace WebRPG.Api.Models;
 
-// TODO: This class stores level geometry; JavaScript performs frame-by-frame collision.
+// STEPS TO FINISH THIS CLASS:
+// 1. Keep the four private fields because they describe the platform rectangle.
+// 2. In JavaScript, read these values and draw a rectangle with canvas.fillRect(...).
+// 3. In JavaScript, compare the player rectangle with this rectangle every animation frame.
+// 4. Do not move collision calculations into C#; C# only sends the level data.
 public class Platform
 {
     private readonly int _xPosition;
@@ -10,14 +14,16 @@ public class Platform
 
     public Platform(int xPosition, int yPosition, int width, int height)
     {
-        // TODO: Validate that positions are non-negative and dimensions are positive.
         _xPosition = xPosition;
         _yPosition = yPosition;
         _width = width;
         _height = height;
     }
 
-    // TODO: Return a DTO or record if the JSON contract grows.
+    // STEPS TO IMPROVE THE API DATA LATER:
+    // 1. Create a PlatformData record with xPosition, yPosition, width, and height.
+    // 2. Return that record instead of an anonymous object.
+    // 3. In JavaScript, read the matching JSON property names.
     public object GetPlatformInformation() => new
     {
         xPosition = _xPosition,

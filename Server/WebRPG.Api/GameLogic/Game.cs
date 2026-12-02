@@ -2,7 +2,7 @@ using WebRPG.Api.Models;
 
 namespace WebRPG.Api.GameLogic;
 
-// TODO: Coordinate the major game classes without becoming a giant rules class.
+// Coordinate the one-level MVP without putting every rule in one class.
 public class Game
 {
     private readonly CombatSystem _combatSystem = new();
@@ -10,23 +10,31 @@ public class Game
     private Level? _level;
     private GameState? _gameState;
 
-    // TODO: Let the API select a character before or during game startup.
-    public void StartGame(string characterType = "Knight")
+    // Start the one level with the one playable character.
+    public void StartGame()
     {
         _level = new Level("The Hollow Path");
         _level.LoadLevel();
-        Player player = _characterSelection.SelectCharacter(characterType);
+        Player player = _characterSelection.SelectCharacter();
         _gameState = new GameState(player, _level.GetEnemies());
         _gameState.UpdateState();
     }
 
-    // TODO: Validate action names and route attack/stomp to CombatSystem.
+    // STEPS TO FINISH ACTION PROCESSING:
+    // 1. Accept the small MVP action list: "attack" for a sword slash and "enemy-attack".
+    // 2. Find the target enemy from the level's three-enemy list.
+    // 3. Call the matching CombatSystem method.
+    // 4. Call _gameState.UpdateState().
+    // 5. Return the updated state to the controller.
     public object ProcessAction(string action)
     {
-        return new { action, message = "TODO: process this action." };
+        return new { action, message = "Not implemented: process this action." };
     }
 
-    // TODO: Re-check win and lose conditions after combat.
+    // STEPS TO CHECK THE GAME:
+    // 1. Call _gameState.UpdateState().
+    // 2. Read GameWon and GameOver.
+    // 3. Return those values so JavaScript can show the correct screen.
     public object CheckGameStatus()
     {
         EnsureStarted();
@@ -34,8 +42,8 @@ public class Game
         return _gameState.GetStateInformation();
     }
 
-    // TODO: Recreate the level, player, enemies, and flags.
-    public void ResetGame(string characterType = "Knight") => StartGame(characterType);
+    // Recreate the level, Knight, three enemies, and game flags.
+    public void ResetGame() => StartGame();
 
     public object GetCurrentState()
     {
@@ -47,7 +55,6 @@ public class Game
     {
         if (_gameState is null)
         {
-            // TODO: Decide whether the API should auto-start or return a client error.
             StartGame();
         }
     }

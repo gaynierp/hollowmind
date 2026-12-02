@@ -1,15 +1,15 @@
 namespace WebRPG.Api.Models;
 
-// TODO: This abstract class is the shared parent for Player and Enemy.
-// TODO: Keep the fields private so other classes cannot change health directly.
+// Shared parent for the one player character and all enemy types.
+// The fields stay private so health changes happen through methods.
 public abstract class Character
 {
-    private string _name;
-    private int _maxHealth;
-    private int _attackPower;
+    private readonly string _name;
+    private readonly int _maxHealth;
+    private readonly int _attackPower;
     private int _health;
 
-    // TODO: Call this constructor from every child class with that character's values.
+    // Player and Enemy call this constructor with their starting statistics.
     protected Character(string name, int maxHealth, int attackPower)
     {
         _name = name;
@@ -18,22 +18,24 @@ public abstract class Character
         _attackPower = attackPower;
     }
 
-    // TODO: Decide whether invalid or negative damage should be ignored or rejected.
     public virtual void TakeDamage(int amount)
     {
-        _health = Math.Max(0, _health - Math.Max(0, amount));
+        _health -= amount;
+
+        if (_health < 0)
+        {
+            _health = 0;
+        }
     }
 
-    // TODO: Use this method whenever combat needs to know if the character can act.
     public bool IsAlive() => _health > 0;
 
-    // TODO: Replace this temporary string with a response model if the API needs richer JSON.
     public string GetCharacterInformation() =>
         $"Name: {_name}, Health: {_health}/{_maxHealth}, Attack: {_attackPower}";
 
-    // TODO: Add carefully named protected getters when child classes need these values.
-    protected int AttackPower => _attackPower;
-    protected int Health => _health;
+    public int AttackPower => _attackPower;
+    public int Health => _health;
+    public int MaxHealth => _maxHealth;
     protected string Name => _name;
 }
 

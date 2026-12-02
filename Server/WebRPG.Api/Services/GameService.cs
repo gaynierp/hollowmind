@@ -2,25 +2,28 @@ using WebRPG.Api.GameLogic;
 
 namespace WebRPG.Api.Services;
 
-// TODO: This service is the bridge between HTTP controllers and game rules.
+// STEPS FOR THIS SERVICE:
+// 1. Receive simple requests from GameController.
+// 2. Call the matching method on Game.
+// 3. Return the result to the controller.
+// 4. Keep combat and win/lose rules out of this class.
 public class GameService
 {
     private readonly Game _game = new();
 
-    public object StartNewGame(string characterType) =>
-        StartAndGetState(characterType);
+    public object StartNewGame() =>
+        StartAndGetState();
 
     public object GetCurrentGameState() => _game.GetCurrentState();
 
     public object ProcessPlayerAction(string action) => _game.ProcessAction(action);
 
-    public object ResetGame(string characterType) =>
-        StartAndGetState(characterType);
+    public object ResetGame() =>
+        StartAndGetState();
 
-    private object StartAndGetState(string characterType)
+    private object StartAndGetState()
     {
-        // TODO: Add validation and error handling at the service boundary.
-        _game.StartGame(characterType);
+        _game.StartGame();
         return _game.GetCurrentState();
     }
 }
