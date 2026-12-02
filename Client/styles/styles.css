@@ -1,0 +1,41 @@
+/* TODO: Define the dark-fantasy color palette with CSS custom properties. */
+:root {
+  --background-color: #111018;
+  --panel-color: #242032;
+  --text-color: #f1e8d5;
+  --accent-color: #b74b4b;
+}
+
+/* TODO: Add a responsive layout that works on desktop and mobile screens. */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  /* TODO: Choose the final font, background artwork, and page spacing. */
+  margin: 0;
+  min-width: 320px;
+  background: var(--background-color);
+  color: var(--text-color);
+  font-family: system-ui, sans-serif;
+}
+
+#game-app {
+  /* TODO: Center the game and limit its maximum width. */
+  min-height: 100vh;
+  padding: 2rem;
+  text-align: center;
+}
+
+#game-canvas {
+  /* TODO: Style the canvas without changing its internal coordinate system. */
+  display: block;
+  width: min(100%, 960px);
+  height: auto;
+  margin: 1rem auto;
+  border: 2px solid var(--accent-color);
+  background: #1b1825;
+}
+
+/* TODO: Style character buttons, status panels, and game-over messages. */
+
