@@ -58,3 +58,19 @@ body {
    3. Add a distinct class for win and lose messages.
    4. Make buttons large enough to use on a touchscreen. */
 
+#game-controls {
+  display: flex;
+  justify-content: space-evenly;
+  margin-top: 20px;
+}
+
+#game-controls button {
+  background-color: #b74b4b;
+  color: #f1e8d5;
+  padding: 15px;
+  border: solid 4px #111018;
+  border-radius: 20%;
+}
+#game-controls button:hover {
+  background-color: #8e3434;
+}
