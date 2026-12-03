@@ -54,7 +54,14 @@ async function startGame() {
   // 2. Await response.json() and save it in gameState.
   // 3. Show #game-screen and hide #character-selection.
   // 4. Draw the returned level and update the status elements.
-  console.log("Not implemented: start game as Knight");
+  const start = await fetch(API_BASE_URL + "/start", {
+    method: "POST",
+  });
+  if (!start.ok) {
+    console.log("There was an error starting");
+  }
+  gameState = await start.json();
+  console.log(`Game State: ${gameState}`);
 }
 
 async function sendAction(action) {
