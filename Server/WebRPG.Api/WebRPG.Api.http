@@ -1,6 +1,30 @@
 @WebRPG_HostAddress = http://localhost:5275
 
-GET {{WebRPG_HostAddress}}/weatherforecast/
+### Start a new game
+POST {{WebRPG_HostAddress}}/api/game/start
 Accept: application/json
 
-###
+### Get the current game state
+GET {{WebRPG_HostAddress}}/api/game/state
+Accept: application/json
+
+### Perform the Knight's sword slash
+POST {{WebRPG_HostAddress}}/api/game/action
+Content-Type: application/json
+
+{
+  "action": "attack"
+}
+
+### Simulate an enemy attack
+POST {{WebRPG_HostAddress}}/api/game/action
+Content-Type: application/json
+
+{
+  "action": "enemy-attack"
+}
+
+### Reset the game
+POST {{WebRPG_HostAddress}}/api/game/reset
+Accept: application/json
+
