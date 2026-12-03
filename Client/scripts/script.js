@@ -42,6 +42,9 @@ document.addEventListener("DOMContentLoaded", () => {
   // 3. Add a click listener to the one Knight start button that calls startGame().
   // 4. Add a sword-slash and restart button listener here.
   // 5. Start the loop with window.requestAnimationFrame(gameLoop).
+  document
+    .querySelector("#start-game-button")
+    .addEventListener("click", startGame);
   drawPlaceholder();
 });
 
