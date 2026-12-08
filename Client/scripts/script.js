@@ -46,6 +46,17 @@ document.addEventListener("DOMContentLoaded", () => {
     .querySelector("#start-game-button")
     .addEventListener("click", startGame);
   drawPlaceholder();
+  document.querySelector("#attack").addEventListener("click", (e) => {
+    sendAction("attack");
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.code == "Space") {
+      if (e.repeat == false) {
+        e.preventDefault();
+        sendAction("attack");
+      }
+    }
+  });
 });
 
 async function startGame() {
@@ -61,7 +72,18 @@ async function startGame() {
     console.log("There was an error starting");
   }
   gameState = await start.json();
+  document.querySelector("#character-selection").hidden = true;
+  document.querySelector("#game-screen").hidden = false;
+  levelData.platforms = gameState.platforms;
+  levelData.enemies = gameState.enemies;
+  updatePlayerStatus();
   console.log(`Game State: ${gameState}`);
+}
+
+function updatePlayerStatus() {
+  let status = document.querySelector("#player-status");
+  let playerStatus = `${gameState.player.name} health: ${gameState.player.health}/ ${gameState.player.maxHealth} | Lives: ${gameState.player.lives}`;
+  status.textContent = playerStatus;
 }
 
 async function sendAction(action) {
@@ -87,6 +109,8 @@ async function sendAction(action) {
 
     const gameResult = await response.json();
     gameState = gameResult.state;
+    levelData.enemies = gameState.enemies;
+    updatePlayerStatus();
     console.log(gameResult.message);
   } catch (error) {
     console.log("There is an error in the sendAction catch block.");
@@ -137,6 +161,7 @@ function drawFrame() {
   // 4. Draw the Knight at playerVisual.x and playerVisual.y.
   // 5. Draw each living enemy at its local visual position.
   // 6. Draw a win or lose overlay when gameState.gameWon or gameState.gameOver is true.
+  document.querySelector("#game-canvas");
 }
 
 function gameLoop(timestamp) {
