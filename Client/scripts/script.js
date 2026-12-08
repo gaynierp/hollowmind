@@ -252,7 +252,7 @@ function drawFrame() {
       0,
       0,
       256,
-      384,
+      256,
       knightScreenX,
       knightScreenY,
       80,
