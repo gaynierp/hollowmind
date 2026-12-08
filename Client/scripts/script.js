@@ -22,7 +22,7 @@ const inputState = {
 // 4. Set isGrounded to true only when the Knight is standing on a platform.
 const playerVisual = {
   x: 80,
-  y: 400,
+  y: 330,
   velocityX: 0,
   velocityY: 0,
   isGrounded: false,
@@ -242,11 +242,22 @@ function drawFrame() {
       context.fillRect(screenX, screenY, platform.width, platform.height);
     }
   });
-
   if (knight.image.complete == true && knight.image.naturalWidth > 0) {
-    context.drawImage(knight.image, 0, 0, 256, 384);
-    playerVisual.x - camera.x;
-    playerVisual.y - camera.y;
+    let knightScreenX = playerVisual.x - camera.x;
+    // The generated sprite and platform artwork contain transparent padding.
+    // This visual offset lines the Knight's feet up with the visible platform.
+    let knightScreenY = playerVisual.y - camera.y + 50;
+    context.drawImage(
+      knight.image,
+      0,
+      0,
+      256,
+      384,
+      knightScreenX,
+      knightScreenY,
+      80,
+      120,
+    );
   }
 }
 
