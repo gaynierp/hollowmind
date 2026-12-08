@@ -183,10 +183,12 @@ function drawFrame() {
   // STEPS:
   // 1. Call clearRect to remove the previous frame.
   // 2. Draw the dark-fantasy background.
-  // 3. Loop through platforms and call fillRect for each one.
-  // 4. Draw the Knight at playerVisual.x and playerVisual.y.
-  // 5. Draw each living enemy at its local visual position.
-  // 6. Draw a win or lose overlay when gameState.gameWon or gameState.gameOver is true.
+  // 3. Loop through the platforms and choose the correct platform image.
+  // 4. Convert each platform's world position into screen coordinates.
+  // 5. Draw visible platform images, or use rectangles while images load.
+  // 6. Draw the Knight at playerVisual.x and playerVisual.y.
+  // 7. Draw each living enemy at its local visual position.
+  // 8. Draw a win or lose overlay when gameState.gameWon or gameState.gameOver is true.
   let canvas = document.querySelector("#game-canvas");
   let context = canvas.getContext("2d");
   context.clearRect(0, 0, canvas.width, canvas.height);
@@ -199,6 +201,42 @@ function drawFrame() {
     context.fillStyle = "#1b1825";
     context.fillRect(0, 0, canvas.width, canvas.height);
   }
+  levelData.platforms.forEach((platform, index) => {
+    let platformImage;
+
+    if (index === 0) {
+      platformImage = groundImg.image;
+    } else if (index === 1) {
+      platformImage = mediumImg.image;
+    } else if (index === 2) {
+      platformImage = smallImg.image;
+    }
+
+    if (!platformImage) return;
+
+    const screenX = platform.xPosition - camera.x;
+    const screenY = platform.yPosition - camera.y;
+    const isVisible =
+      screenX + platform.width >= 0 &&
+      screenX <= canvas.width &&
+      screenY + platform.height >= 0 &&
+      screenY <= canvas.height;
+
+    if (!isVisible) return;
+
+    if (platformImage.complete && platformImage.naturalWidth > 0) {
+      context.drawImage(
+        platformImage,
+        screenX,
+        screenY,
+        platform.width,
+        platform.height,
+      );
+    } else {
+      context.fillStyle = "#59424f";
+      context.fillRect(screenX, screenY, platform.width, platform.height);
+    }
+  });
 }
 
 function gameLoop(timestamp) {
