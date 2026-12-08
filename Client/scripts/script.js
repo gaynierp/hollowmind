@@ -35,6 +35,11 @@ const camera = {
   height: 540,
 };
 
+const knight = {
+  image: new Image(),
+};
+knight.image.src = "images/knight-spritesheet.png";
+
 // Image objects, Background and platforms
 const backgroundImg = {
   image: new Image(),
@@ -237,6 +242,12 @@ function drawFrame() {
       context.fillRect(screenX, screenY, platform.width, platform.height);
     }
   });
+
+  if (knight.image.complete == true && knight.image.naturalWidth > 0) {
+    context.drawImage(knight.image, 0, 0, 256, 384);
+    playerVisual.x - camera.x;
+    playerVisual.y - camera.y;
+  }
 }
 
 function gameLoop(timestamp) {
