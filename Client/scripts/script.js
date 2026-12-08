@@ -28,6 +28,11 @@ const playerVisual = {
   isGrounded: false,
 };
 
+const backgroundImg = {
+  image: new Image(),
+};
+backgroundImg.image.src = "images/hollowmind-background.png";
+
 // STEPS:
 // 1. Copy platform data from the C# game-state response into levelData.
 // 2. Copy the three enemy records into levelData.enemies.
@@ -78,6 +83,7 @@ async function startGame() {
   levelData.enemies = gameState.enemies;
   updatePlayerStatus();
   console.log(`Game State: ${gameState}`);
+  drawFrame();
 }
 
 function updatePlayerStatus() {
@@ -161,7 +167,18 @@ function drawFrame() {
   // 4. Draw the Knight at playerVisual.x and playerVisual.y.
   // 5. Draw each living enemy at its local visual position.
   // 6. Draw a win or lose overlay when gameState.gameWon or gameState.gameOver is true.
-  document.querySelector("#game-canvas");
+  let canvas = document.querySelector("#game-canvas");
+  let context = canvas.getContext("2d");
+  context.clearRect(0, 0, canvas.width, canvas.height);
+  if (
+    backgroundImg.image.complete == true &&
+    backgroundImg.image.naturalWidth > 0
+  ) {
+    context.drawImage(backgroundImg.image, 0, 0, 960, 540);
+  } else {
+    context.fillStyle = "#1b1825";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+  }
 }
 
 function gameLoop(timestamp) {
