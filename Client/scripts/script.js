@@ -28,11 +28,31 @@ const playerVisual = {
   isGrounded: false,
 };
 
+const camera = {
+  x: 0,
+  y: 0,
+  width: 960,
+  height: 540,
+};
+
+// Image objects, Background and platforms
 const backgroundImg = {
   image: new Image(),
 };
 backgroundImg.image.src = "images/hollowmind-background.png";
 
+const groundImg = {
+  image: new Image(),
+};
+groundImg.image.src = "images/platforms/platform-ground.png";
+const mediumImg = {
+  image: new Image(),
+};
+mediumImg.image.src = "images/platforms/platform-medium.png";
+const smallImg = {
+  image: new Image(),
+};
+smallImg.image.src = "images/platforms/platform-small.png";
 // STEPS:
 // 1. Copy platform data from the C# game-state response into levelData.
 // 2. Copy the three enemy records into levelData.enemies.
