@@ -14,8 +14,9 @@ const inputState = {
   jump: false,
   attack: false,
 };
-const movementSpeed = 10;
+const movementSpeed = 250;
 const gravity = 1000;
+const jumpPower = 550;
 
 // STEPS:
 // 1. Use x and y for the Knight's canvas position.
@@ -182,6 +183,10 @@ function updateInput(event, isPressed) {
     event.preventDefault();
     inputState.right = isPressed;
   }
+  if (direction == "ArrowUp" || direction == "KeyW") {
+    event.preventDefault();
+    inputState.jump = isPressed;
+  }
 }
 
 function updatePlayer(deltaTime) {
@@ -196,19 +201,24 @@ function updatePlayer(deltaTime) {
   const playerWidth = 80;
   const playerHeight = 120;
   let previousBottom = playerVisual.y + playerHeight;
+  let wasGrounded = playerVisual.isGrounded;
   playerVisual.isGrounded = false;
+  if (inputState.jump && wasGrounded == true) {
+    playerVisual.velocityY = -jumpPower;
+  }
+
   playerVisual.velocityY += gravity * deltaTime;
   playerVisual.y += playerVisual.velocityY * deltaTime;
-  let currentBotton = playerVisual.y + playerHeight;
+  let currentBottom = playerVisual.y + playerHeight;
   levelData.platforms.forEach((platform) => {
     if (
       playerVisual.x < platform.xPosition + platform.width &&
       platform.xPosition < playerVisual.x + playerWidth
     ) {
       if (
-        playerVisual.velocityX >= 0 &&
+        playerVisual.velocityY >= 0 &&
         previousBottom <= platform.yPosition &&
-        currentBotton >= platform.yPosition
+        currentBottom >= platform.yPosition
       ) {
         playerVisual.velocityY = 0;
         playerVisual.isGrounded = true;
@@ -229,6 +239,12 @@ function updatePlayer(deltaTime) {
   }
   if (playerVisual.x > 2320) {
     playerVisual.x = 2320;
+  }
+  camera.x = ((playerVisual.x + playerWidth) / 2 - camera.width) / 2;
+  if (camera.x < 0) {
+    camera.x = 0;
+  } else if (camera.x > levelData.width - camera.width) {
+    camera.x = 1440;
   }
 }
 
@@ -300,9 +316,7 @@ function drawFrame() {
   });
   if (knight.image.complete == true && knight.image.naturalWidth > 0) {
     let knightScreenX = playerVisual.x - camera.x;
-    // The generated sprite and platform artwork contain transparent padding.
-    // This visual offset lines the Knight's feet up with the visible platform.
-    let knightScreenY = playerVisual.y - camera.y + 50;
+    let knightScreenY = playerVisual.y - camera.y;
     context.drawImage(
       knight.image,
       0,
