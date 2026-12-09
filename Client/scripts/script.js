@@ -14,6 +14,8 @@ const inputState = {
   jump: false,
   attack: false,
 };
+const movementSpeed = 10;
+const gravity = 1000;
 
 // STEPS:
 // 1. Use x and y for the Knight's canvas position.
@@ -65,6 +67,8 @@ smallImg.image.src = "images/platforms/platform-small.png";
 let levelData = { platforms: [], enemies: [] };
 let gameState = null;
 
+let previousTimestamp = 0;
+
 document.addEventListener("DOMContentLoaded", () => {
   // STEPS:
   // 1. Find #start-game-button, #game-screen, #game-canvas, and the status elements.
@@ -86,6 +90,12 @@ document.addEventListener("DOMContentLoaded", () => {
         sendAction("attack");
       }
     }
+  });
+  document.addEventListener("keydown", (e) => {
+    updateInput(e, true);
+  });
+  document.addEventListener("keyup", (e) => {
+    updateInput(e, false);
   });
 });
 
@@ -109,6 +119,7 @@ async function startGame() {
   updatePlayerStatus();
   console.log(`Game State: ${gameState}`);
   drawFrame();
+  requestAnimationFrame(gameLoop);
 }
 
 function updatePlayerStatus() {
@@ -163,6 +174,14 @@ function updateInput(event, isPressed) {
   // 3. Map Space or ArrowUp to inputState.jump.
   // 4. Map KeyF or another key to inputState.attack.
   // 5. Call event.preventDefault() for keys that would scroll the page.
+  let direction = event.code;
+  if (direction == "ArrowLeft" || direction == "KeyA") {
+    event.preventDefault();
+    inputState.left = isPressed;
+  } else if (direction == "ArrowRight" || direction == "KeyD") {
+    event.preventDefault();
+    inputState.right = isPressed;
+  }
 }
 
 function updatePlayer(deltaTime) {
@@ -174,6 +193,23 @@ function updatePlayer(deltaTime) {
   // 5. Check the Knight rectangle against every platform rectangle.
   // 6. Stop downward movement and set isGrounded when landing on a platform.
   // 7. If the Knight touches an enemy, use the sword-slash input or send an enemy attack.
+  playerVisual.isGrounded = false;
+  playerVisual.velocityY += gravity * deltaTime;
+  playerVisual.y += playerVisual.velocityY * deltaTime;
+  if (inputState.left && !inputState.right) {
+    playerVisual.velocityX += -movementSpeed;
+  } else if (inputState.right && !inputState.left) {
+    playerVisual.velocityX += movementSpeed;
+  } else {
+    playerVisual.velocityX = 0;
+  }
+  playerVisual.x += playerVisual.velocityX * deltaTime;
+  if (playerVisual.x < 0) {
+    playerVisual.x = 0;
+  }
+  if (playerVisual.x > 2320) {
+    playerVisual.x = 2320;
+  }
 }
 
 function updateEnemies(deltaTime) {
@@ -269,6 +305,17 @@ function gameLoop(timestamp) {
   // 4. Call updateEnemies(deltaTime).
   // 5. Call drawFrame().
   // 6. Request the next frame with window.requestAnimationFrame(gameLoop).
+  let deltaTime;
+  if (previousTimestamp == 0) {
+    previousTimestamp = timestamp;
+    deltaTime = 0;
+  } else {
+    deltaTime = (timestamp - previousTimestamp) / 1000;
+  }
+  previousTimestamp = timestamp;
+  updatePlayer(deltaTime);
+  updateEnemies(deltaTime);
+  drawFrame();
   window.requestAnimationFrame(gameLoop);
 }
 
