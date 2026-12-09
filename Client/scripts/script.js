@@ -193,13 +193,33 @@ function updatePlayer(deltaTime) {
   // 5. Check the Knight rectangle against every platform rectangle.
   // 6. Stop downward movement and set isGrounded when landing on a platform.
   // 7. If the Knight touches an enemy, use the sword-slash input or send an enemy attack.
+  const playerWidth = 80;
+  const playerHeight = 120;
+  let previousBottom = playerVisual.y + playerHeight;
   playerVisual.isGrounded = false;
   playerVisual.velocityY += gravity * deltaTime;
   playerVisual.y += playerVisual.velocityY * deltaTime;
+  let currentBotton = playerVisual.y + playerHeight;
+  levelData.platforms.forEach((platform) => {
+    if (
+      playerVisual.x < platform.xPosition + platform.width &&
+      platform.xPosition < playerVisual.x + playerWidth
+    ) {
+      if (
+        playerVisual.velocityX >= 0 &&
+        previousBottom <= platform.yPosition &&
+        currentBotton >= platform.yPosition
+      ) {
+        playerVisual.velocityY = 0;
+        playerVisual.isGrounded = true;
+        playerVisual.y = platform.yPosition - playerHeight;
+      }
+    }
+  });
   if (inputState.left && !inputState.right) {
-    playerVisual.velocityX += -movementSpeed;
+    playerVisual.velocityX = -movementSpeed;
   } else if (inputState.right && !inputState.left) {
-    playerVisual.velocityX += movementSpeed;
+    playerVisual.velocityX = movementSpeed;
   } else {
     playerVisual.velocityX = 0;
   }
