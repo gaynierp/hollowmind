@@ -134,12 +134,12 @@ async function startGame() {
   document.querySelector("#game-screen").hidden = false;
   levelData.platforms = gameState.platforms;
   levelData.enemies = gameState.enemies;
-  enemyVisuals.clear();
+  enemyVisuals = [];
   levelData.enemies.forEach((enemy) => {
     enemyVisuals.push({
       x: enemy.xPosition,
       y: enemy.yPosition,
-      velocity: enemy.velocityY,
+      velocityY: 0,
       isJumping: false,
     });
   });
@@ -280,6 +280,17 @@ function updateEnemies(deltaTime) {
   // 2. Move or animate each enemy locally on the canvas.
   // 3. Check whether an enemy touches the Knight.
   // 4. Call sendAction("enemy-attack") only when the collision rule says it should attack.
+  let skeletonData = levelData.enemies[2];
+  let skeletonVisual = enemyVisuals[2];
+  if (!skeletonData.alive) {
+    return;
+  }
+  let distance = Math.abs(playerVisual.x - skeletonVisual.x);
+  let skeletonTriggerDistance = 250;
+  if (distance <= skeletonTriggerDistance && !skeletonVisual.isJumping) {
+    console.log(skeletonData);
+    console.log("The skeleton jumps");
+  }
 }
 
 function drawFrame() {
@@ -357,6 +368,7 @@ function drawFrame() {
   }
   levelData.enemies.forEach((enemy, index) => {
     if (!enemy.alive) return;
+    const visualEnemy = enemyVisuals[index];
 
     let enemyImage;
     if (index === 0) {
@@ -374,9 +386,9 @@ function drawFrame() {
     const enemyWidth = 70;
     const enemyHeight = 100;
     const enemyCollisionHeight = 40;
-    const enemyScreenX = enemy.xPosition - camera.x;
+    const enemyScreenX = visualEnemy.x - camera.x;
     const enemyScreenY =
-      enemy.yPosition + enemyCollisionHeight - enemyHeight - camera.y;
+      visualEnemy.y + enemyCollisionHeight - enemyHeight - camera.y;
 
     context.drawImage(
       enemyImage,
