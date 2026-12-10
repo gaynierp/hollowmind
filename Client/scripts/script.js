@@ -80,6 +80,9 @@ smallImg.image.src = "images/platforms/platform-small.png";
 // 2. Copy the three enemy records into levelData.enemies.
 // 3. Keep visual x/y positions in JavaScript because movement is real-time.
 let levelData = { platforms: [], enemies: [] };
+
+let enemyVisuals = [];
+
 let gameState = null;
 
 let previousTimestamp = 0;
@@ -131,6 +134,15 @@ async function startGame() {
   document.querySelector("#game-screen").hidden = false;
   levelData.platforms = gameState.platforms;
   levelData.enemies = gameState.enemies;
+  enemyVisuals.clear();
+  levelData.enemies.forEach((enemy) => {
+    enemyVisuals.push({
+      x: enemy.xPosition,
+      y: enemy.yPosition,
+      velocity: enemy.velocityY,
+      isJumping: false,
+    });
+  });
   updatePlayerStatus();
   console.log(`Game State: ${gameState}`);
   drawFrame();
