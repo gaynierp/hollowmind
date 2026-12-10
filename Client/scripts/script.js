@@ -43,6 +43,20 @@ const knight = {
 };
 knight.image.src = "images/knight-spritesheet.png";
 
+// Enemies
+const greenGoblin = {
+  image: new Image(),
+};
+greenGoblin.image.src = "images/enemies/goblin-green-spritesheet.png";
+const redGoblin = {
+  image: new Image(),
+};
+redGoblin.image.src = "images/enemies/goblin-crimson-spritesheet.png";
+const skeleton = {
+  image: new Image(),
+};
+skeleton.image.src = "images/enemies/skeleton-spritesheet.png";
+
 // Image objects, Background and platforms
 const backgroundImg = {
   image: new Image(),
@@ -240,10 +254,10 @@ function updatePlayer(deltaTime) {
   if (playerVisual.x > 2320) {
     playerVisual.x = 2320;
   }
-  camera.x = ((playerVisual.x + playerWidth) / 2 - camera.width) / 2;
+  camera.x = playerVisual.x + playerWidth / 2 - camera.width / 2;
   if (camera.x < 0) {
     camera.x = 0;
-  } else if (camera.x > levelData.width - camera.width) {
+  } else if (camera.x > 2400 - camera.width) {
     camera.x = 1440;
   }
 }
@@ -329,6 +343,41 @@ function drawFrame() {
       120,
     );
   }
+  levelData.enemies.forEach((enemy, index) => {
+    if (!enemy.alive) return;
+
+    let enemyImage;
+    if (index === 0) {
+      enemyImage = greenGoblin.image;
+    } else if (index === 1) {
+      enemyImage = redGoblin.image;
+    } else if (index === 2) {
+      enemyImage = skeleton.image;
+    }
+
+    if (!enemyImage || !enemyImage.complete || enemyImage.naturalWidth === 0) {
+      return;
+    }
+
+    const enemyWidth = 70;
+    const enemyHeight = 100;
+    const enemyCollisionHeight = 40;
+    const enemyScreenX = enemy.xPosition - camera.x;
+    const enemyScreenY =
+      enemy.yPosition + enemyCollisionHeight - enemyHeight - camera.y;
+
+    context.drawImage(
+      enemyImage,
+      0,
+      0,
+      256,
+      256,
+      enemyScreenX,
+      enemyScreenY,
+      enemyWidth,
+      enemyHeight,
+    );
+  });
 }
 
 function gameLoop(timestamp) {
