@@ -21,6 +21,10 @@ const jumpPower = 550;
 const gAttackRange = 90;
 const sAttackRange = 120;
 
+const animationFrameDuration = 0.1;
+const idleRow = 0;
+const attackRow = 1;
+
 // STEPS:
 // 1. Use x and y for the Knight's canvas position.
 // 2. Use velocityX for left/right movement.
@@ -32,6 +36,10 @@ const playerVisual = {
   velocityX: 0,
   velocityY: 0,
   isGrounded: false,
+  animationRow: 0,
+  animationFrame: 0,
+  animationTimer: 0,
+  isAttacking: false,
 };
 
 const camera = {
@@ -102,13 +110,13 @@ document.addEventListener("DOMContentLoaded", () => {
     .addEventListener("click", startGame);
   drawPlaceholder();
   document.querySelector("#attack").addEventListener("click", (e) => {
-    sendAction("attack");
+    startPlayerAttack();
   });
   document.addEventListener("keydown", (e) => {
     if (e.code == "Space") {
       if (e.repeat == false) {
         e.preventDefault();
-        sendAction("attack");
+        startPlayerAttack();
       }
     }
   });
@@ -219,6 +227,16 @@ function updateInput(event, isPressed) {
   }
 }
 
+function startPlayerAttack() {
+  if (!playerVisual.isAttacking) {
+    playerVisual.isAttacking = true;
+    playerVisual.animationRow = attackRow;
+    playerVisual.animationFrame = 0;
+    playerVisual.animationTimer = 0;
+    sendAction("attack");
+  }
+}
+
 function updatePlayer(deltaTime) {
   // STEPS:
   // 1. Change velocityX based on left and right input.
@@ -228,6 +246,19 @@ function updatePlayer(deltaTime) {
   // 5. Check the Knight rectangle against every platform rectangle.
   // 6. Stop downward movement and set isGrounded when landing on a platform.
   // 7. If the Knight touches an enemy, use the sword-slash input or send an enemy attack.
+  if (playerVisual.isAttacking) {
+    playerVisual.animationTimer += deltaTime;
+    if (playerVisual.animationTimer >= playerVisual.animationFrameDuration) {
+      playerVisual.animationTimer = 0;
+      playerVisual.animationFrame += 1;
+    }
+    if (playerVisual.animationFrame == 6) {
+      playerVisual.animationRow = idleRow;
+      playerVisual.animationFrame = 0;
+      playerVisual.animationTimer = 0;
+    }
+  }
+
   const playerWidth = 80;
   const playerHeight = 120;
   let previousBottom = playerVisual.y + playerHeight;
