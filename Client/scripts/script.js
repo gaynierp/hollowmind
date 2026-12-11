@@ -153,6 +153,10 @@ async function startGame() {
       velocityY: 0,
       isJumping: false,
       attackCooldown: 0,
+      animationRow: 0,
+      animationFrame: 0,
+      animationTimer: 0,
+      isAttacking: false,
     });
   });
   updatePlayerStatus();
@@ -248,14 +252,15 @@ function updatePlayer(deltaTime) {
   // 7. If the Knight touches an enemy, use the sword-slash input or send an enemy attack.
   if (playerVisual.isAttacking) {
     playerVisual.animationTimer += deltaTime;
-    if (playerVisual.animationTimer >= playerVisual.animationFrameDuration) {
+    if (playerVisual.animationTimer >= animationFrameDuration) {
       playerVisual.animationTimer = 0;
       playerVisual.animationFrame += 1;
     }
-    if (playerVisual.animationFrame == 6) {
+    if (playerVisual.animationFrame > 5) {
       playerVisual.animationRow = idleRow;
       playerVisual.animationFrame = 0;
       playerVisual.animationTimer = 0;
+      playerVisual.isAttacking = false;
     }
   }
 
@@ -315,12 +320,23 @@ function updateEnemies(deltaTime) {
   // 2. Move or animate each enemy locally on the canvas.
   // 3. Check whether an enemy touches the Knight.
   // 4. Call sendAction("enemy-attack") only when the collision rule says it should attack.
+
   let playerWidth = 80;
   let enemyWidth = 70;
   let enemyCollisionHeight = 40;
   levelData.enemies.forEach((enemy, index) => {
     let visualEnemy = enemyVisuals[index];
     if (enemy.alive) {
+      visualEnemy.animationTimer += deltaTime;
+      if (visualEnemy.animationTimer >= animationFrameDuration) {
+        visualEnemy.animationTimer = 0;
+        visualEnemy.animationFrame += 1;
+      }
+      if (visualEnemy.animationFrame > 5) {
+        visualEnemy.animationRow = idleRow;
+        visualEnemy.animationFrame = 0;
+        visualEnemy.animationTimer = 0;
+      }
       if (visualEnemy.attackCooldown > 0) {
         visualEnemy.attackCooldown -= deltaTime;
       } else if (visualEnemy.attackCooldown < 0) {
@@ -449,10 +465,12 @@ function drawFrame() {
   if (knight.image.complete == true && knight.image.naturalWidth > 0) {
     let knightScreenX = playerVisual.x - camera.x;
     let knightScreenY = playerVisual.y - camera.y;
+    let sourceX = playerVisual.animationFrame * 256;
+    let sourceY = playerVisual.animationRow * 256;
     context.drawImage(
       knight.image,
-      0,
-      0,
+      sourceX,
+      sourceY,
       256,
       256,
       knightScreenX,
@@ -487,7 +505,7 @@ function drawFrame() {
 
     context.drawImage(
       enemyImage,
-      0,
+      visualEnemy.animationFrame * 256,
       0,
       256,
       256,
