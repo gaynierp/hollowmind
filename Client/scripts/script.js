@@ -17,6 +17,7 @@ const sAttackRange = 120;
 const animationFrameDuration = 0.1;
 const idleRow = 0;
 const attackRow = 1;
+const jumpRow = 2;
 
 const playerVisual = {
   x: 80,
@@ -28,6 +29,7 @@ const playerVisual = {
   animationFrame: 0,
   animationTimer: 0,
   isAttacking: false,
+  facing: 1,
 };
 
 const camera = {
@@ -84,7 +86,6 @@ document.addEventListener("DOMContentLoaded", () => {
   document
     .querySelector("#start-game-button")
     .addEventListener("click", startGame);
-  drawPlaceholder();
   document.querySelector("#attack").addEventListener("click", (e) => {
     startPlayerAttack();
   });
@@ -191,6 +192,7 @@ async function resetGame() {
   playerVisual.animationFrame = 0;
   playerVisual.animationTimer = 0;
   playerVisual.isAttacking = false;
+  playerVisual.facing = 1;
   camera.x = 0;
   previousTimestamp = 0;
   updatePlayerStatus();
@@ -272,6 +274,7 @@ function updatePlayer(deltaTime) {
   playerVisual.isGrounded = false;
   if (inputState.jump && wasGrounded == true) {
     playerVisual.velocityY = -jumpPower;
+    inputState.jump = false;
   }
 
   playerVisual.velocityY += gravity * deltaTime;
@@ -301,6 +304,31 @@ function updatePlayer(deltaTime) {
     playerVisual.velocityX = 0;
   }
   playerVisual.x += playerVisual.velocityX * deltaTime;
+  if (playerVisual.velocityX < 0) {
+    playerVisual.facing = -1;
+  } else if (playerVisual.velocityX > 0) {
+    playerVisual.facing = 1;
+  }
+
+  if (!playerVisual.isAttacking) {
+    if (!playerVisual.isGrounded) {
+      playerVisual.animationRow = jumpRow;
+      playerVisual.animationFrame = playerVisual.velocityY < 0 ? 1 : 4;
+      playerVisual.animationTimer = 0;
+    } else if (playerVisual.velocityX !== 0) {
+      playerVisual.animationRow = idleRow;
+      playerVisual.animationTimer += deltaTime;
+      if (playerVisual.animationTimer >= animationFrameDuration) {
+        playerVisual.animationTimer = 0;
+        playerVisual.animationFrame = (playerVisual.animationFrame + 1) % 6;
+      }
+    } else {
+      playerVisual.animationRow = idleRow;
+      playerVisual.animationFrame = 0;
+      playerVisual.animationTimer = 0;
+    }
+  }
+
   if (playerVisual.x < 0) {
     playerVisual.x = 0;
   }
@@ -453,17 +481,25 @@ function drawFrame() {
     let knightScreenY = playerVisual.y - camera.y;
     let sourceX = playerVisual.animationFrame * 256;
     let sourceY = playerVisual.animationRow * 256;
-    context.drawImage(
-      knight.image,
-      sourceX,
-      sourceY,
-      256,
-      256,
-      knightScreenX,
-      knightScreenY,
-      80,
-      120,
-    );
+    context.save();
+    if (playerVisual.facing === -1) {
+      context.translate(knightScreenX + 80, knightScreenY);
+      context.scale(-1, 1);
+      context.drawImage(knight.image, sourceX, sourceY, 256, 256, 0, 0, 80, 120);
+    } else {
+      context.drawImage(
+        knight.image,
+        sourceX,
+        sourceY,
+        256,
+        256,
+        knightScreenX,
+        knightScreenY,
+        80,
+        120,
+      );
+    }
+    context.restore();
   }
   levelData.enemies.forEach((enemy, index) => {
     if (!enemy.alive) return;
@@ -516,16 +552,4 @@ function gameLoop(timestamp) {
   updateEnemies(deltaTime);
   drawFrame();
   window.requestAnimationFrame(gameLoop);
-}
-
-function drawPlaceholder() {
-  const canvas = document.querySelector("#game-canvas");
-  const context = canvas?.getContext("2d");
-  if (!context) return;
-
-  context.fillStyle = "#1b1825";
-  context.fillRect(0, 0, canvas.width, canvas.height);
-  context.fillStyle = "#f1e8d5";
-  context.font = "24px sans-serif";
-  context.fillText("Next step: draw the Hollowmind level", 30, 50);
 }
