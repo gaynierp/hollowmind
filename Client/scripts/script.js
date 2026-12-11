@@ -309,8 +309,8 @@ function updateEnemies(deltaTime) {
     let currentBottom = skeletonVisual.y + enemyCollisionHeight;
     levelData.platforms.forEach((platform) => {
       if (
-        skeletonVisual.x < platform.xPosition &&
-        platform.xPosition > skeletonVisual.x + enemyWidth
+        skeletonVisual.x < platform.xPosition + platform.width &&
+        skeletonVisual.x + enemyWidth > platform.xPosition
       ) {
         if (
           skeletonVisual.velocityY >= 0 &&

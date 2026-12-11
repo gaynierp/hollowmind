@@ -28,20 +28,16 @@ public class Game
             return CreateActionResult("The game is already complete.");
         }
 
-        Enemy? targetEnemy = _gameState.Enemies
-            .FirstOrDefault(enemy => enemy.IsAlive());
+        string normalizedAction = action.Trim().ToLowerInvariant();
 
-        if (targetEnemy is null)
+        string result = normalizedAction switch
         {
-            _gameState.UpdateState();
-            return CreateActionResult("All enemies are defeated.");
-        }
-
-        string result = action.Trim().ToLowerInvariant() switch
-        {
-            "attack" => _combatSystem.PlayerAttack(_gameState.Player, targetEnemy),
-            "enemy-attack" => _combatSystem.EnemyAttack(targetEnemy, _gameState.Player),
-            _ => "Unknown action. Use attack or enemy-attack."
+            "attack" => PlayerAttackFirstLivingEnemy(),
+            "enemy-attack" => EnemyAttackFirstLivingEnemy(),
+            "goblin-1-attack" => EnemyAttackByName("Goblin 1"),
+            "goblin-2-attack" => EnemyAttackByName("Goblin 2"),
+            "skeleton-attack" => EnemyAttackByName("Skeleton 1"),
+            _ => "Unknown action. Use attack, goblin-1-attack, goblin-2-attack, or skeleton-attack."
         };
 
         _gameState.UpdateState();
@@ -71,6 +67,38 @@ public class Game
         message,
         state = _gameState!.GetStateInformation()
     };
+
+    private string PlayerAttackFirstLivingEnemy()
+    {
+        Enemy? targetEnemy = _gameState!.Enemies
+            .FirstOrDefault(enemy => enemy.IsAlive());
+
+        return targetEnemy is null
+            ? "All enemies are defeated."
+            : _combatSystem.PlayerAttack(_gameState.Player, targetEnemy);
+    }
+
+    private string EnemyAttackFirstLivingEnemy()
+    {
+        Enemy? targetEnemy = _gameState!.Enemies
+            .FirstOrDefault(enemy => enemy.IsAlive());
+
+        return targetEnemy is null
+            ? "All enemies are defeated."
+            : _combatSystem.EnemyAttack(targetEnemy, _gameState.Player);
+    }
+
+    private string EnemyAttackByName(string enemyName)
+    {
+        Enemy? targetEnemy = _gameState!.Enemies
+            .FirstOrDefault(enemy =>
+                enemy.IsAlive() &&
+                enemy.Name.Equals(enemyName, StringComparison.OrdinalIgnoreCase));
+
+        return targetEnemy is null
+            ? $"{enemyName} is not available to attack."
+            : _combatSystem.EnemyAttack(targetEnemy, _gameState.Player);
+    }
 
     private void EnsureStarted()
     {
