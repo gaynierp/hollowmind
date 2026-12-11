@@ -1,13 +1,5 @@
-// STEPS:
-// 1. Keep the API address in one constant.
-// 2. Use `${API_BASE_URL}/start`, `/state`, `/action`, and `/reset` below.
-// 3. Change this one value when the backend is deployed to another address.
 const API_BASE_URL = "http://localhost:5275/api/game";
 
-// STEPS:
-// 1. Set a property to true on keydown and false on keyup.
-// 2. Read these values inside updatePlayer every animation frame.
-// 3. Keep movement local so the game does not wait for an API response every frame.
 const inputState = {
   left: false,
   right: false,
@@ -25,11 +17,6 @@ const animationFrameDuration = 0.1;
 const idleRow = 0;
 const attackRow = 1;
 
-// STEPS:
-// 1. Use x and y for the Knight's canvas position.
-// 2. Use velocityX for left/right movement.
-// 3. Use velocityY for gravity and jumping.
-// 4. Set isGrounded to true only when the Knight is standing on a platform.
 const playerVisual = {
   x: 80,
   y: 330,
@@ -54,7 +41,6 @@ const knight = {
 };
 knight.image.src = "images/knight-spritesheet.png";
 
-// Enemies
 const greenGoblin = {
   image: new Image(),
 };
@@ -68,7 +54,6 @@ const skeleton = {
 };
 skeleton.image.src = "images/enemies/skeleton-spritesheet.png";
 
-// Image objects, Background and platforms
 const backgroundImg = {
   image: new Image(),
 };
@@ -86,10 +71,6 @@ const smallImg = {
   image: new Image(),
 };
 smallImg.image.src = "images/platforms/platform-small.png";
-// STEPS:
-// 1. Copy platform data from the C# game-state response into levelData.
-// 2. Copy the three enemy records into levelData.enemies.
-// 3. Keep visual x/y positions in JavaScript because movement is real-time.
 let levelData = { platforms: [], enemies: [] };
 
 let enemyVisuals = [];
@@ -99,12 +80,6 @@ let gameState = null;
 let previousTimestamp = 0;
 
 document.addEventListener("DOMContentLoaded", () => {
-  // STEPS:
-  // 1. Find #start-game-button, #game-screen, #game-canvas, and the status elements.
-  // 2. Add keydown and keyup listeners that call updateInput(event, true/false).
-  // 3. Add a click listener to the one Knight start button that calls startGame().
-  // 4. Add a sword-slash and restart button listener here.
-  // 5. Start the loop with window.requestAnimationFrame(gameLoop).
   document
     .querySelector("#start-game-button")
     .addEventListener("click", startGame);
@@ -112,6 +87,7 @@ document.addEventListener("DOMContentLoaded", () => {
   document.querySelector("#attack").addEventListener("click", (e) => {
     startPlayerAttack();
   });
+  document.querySelector("#restart").addEventListener("click", resetGame);
   document.addEventListener("keydown", (e) => {
     if (e.code == "Space") {
       if (e.repeat == false) {
@@ -129,11 +105,6 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 async function startGame() {
-  // STEPS:
-  // 1. Call fetch(`${API_BASE_URL}/start`, { method: "POST" }).
-  // 2. Await response.json() and save it in gameState.
-  // 3. Show #game-screen and hide #character-selection.
-  // 4. Draw the returned level and update the status elements.
   const start = await fetch(API_BASE_URL + "/start", {
     method: "POST",
   });
@@ -145,6 +116,15 @@ async function startGame() {
   document.querySelector("#game-screen").hidden = false;
   levelData.platforms = gameState.platforms;
   levelData.enemies = gameState.enemies;
+  initializeEnemyVisuals();
+  updatePlayerStatus();
+  updateGameStatus();
+  console.log(`Game State: ${gameState}`);
+  drawFrame();
+  requestAnimationFrame(gameLoop);
+}
+
+function initializeEnemyVisuals() {
   enemyVisuals = [];
   levelData.enemies.forEach((enemy) => {
     enemyVisuals.push({
@@ -159,10 +139,6 @@ async function startGame() {
       isAttacking: false,
     });
   });
-  updatePlayerStatus();
-  console.log(`Game State: ${gameState}`);
-  drawFrame();
-  requestAnimationFrame(gameLoop);
 }
 
 function updatePlayerStatus() {
@@ -172,12 +148,6 @@ function updatePlayerStatus() {
 }
 
 async function sendAction(action) {
-  // STEPS:
-  // 1. Create a request body with JSON.stringify({ action: action }).
-  // 2. Call fetch(`${API_BASE_URL}/action`, { method: "POST", headers, body }).
-  // 3. Await the JSON response and replace gameState with it.
-  // 4. Send "attack" for the Knight's sword slash, but never send movement every frame.
-  //   I had AI help me with this
   try {
     const response = await fetch(API_BASE_URL + "/action", {
       method: "POST",
@@ -196,6 +166,7 @@ async function sendAction(action) {
     gameState = gameResult.state;
     levelData.enemies = gameState.enemies;
     updatePlayerStatus();
+    updateGameStatus();
     console.log(gameResult.message);
   } catch (error) {
     console.log("There is an error in the sendAction catch block.");
@@ -203,20 +174,43 @@ async function sendAction(action) {
 }
 
 async function resetGame() {
-  // STEPS:
-  // 1. Call fetch(`${API_BASE_URL}/reset`, { method: "POST" }).
-  // 2. Save the returned JSON as gameState.
-  // 3. Put playerVisual back at the starting x and y values.
-  // 4. Clear any win or lose message and redraw the level.
+  const response = await fetch(API_BASE_URL + "/reset", {
+    method: "POST",
+  });
+  gameState = await response.json();
+  levelData.platforms = gameState.platforms;
+  levelData.enemies = gameState.enemies;
+  initializeEnemyVisuals();
+  playerVisual.x = 80;
+  playerVisual.y = 330;
+  playerVisual.velocityX = 0;
+  playerVisual.velocityY = 0;
+  playerVisual.isGrounded = false;
+  playerVisual.animationRow = idleRow;
+  playerVisual.animationFrame = 0;
+  playerVisual.animationTimer = 0;
+  playerVisual.isAttacking = false;
+  camera.x = 0;
+  previousTimestamp = 0;
+  updatePlayerStatus();
+  updateGameStatus();
+  drawFrame();
+}
+
+function updateGameStatus() {
+  const status = document.querySelector("#game-status");
+  if (!status || !gameState) return;
+
+  if (gameState.gameWon) {
+    status.textContent = "You defeated all three enemies!";
+  } else if (gameState.gameOver) {
+    status.textContent = "Game over. Press Restart to try again.";
+  } else {
+    status.textContent = "Defeat the Goblins and Skeleton.";
+  }
 }
 
 function updateInput(event, isPressed) {
-  // STEPS:
-  // 1. Map ArrowLeft or KeyA to inputState.left.
-  // 2. Map ArrowRight or KeyD to inputState.right.
-  // 3. Map Space or ArrowUp to inputState.jump.
-  // 4. Map KeyF or another key to inputState.attack.
-  // 5. Call event.preventDefault() for keys that would scroll the page.
   let direction = event.code;
   if (direction == "ArrowLeft" || direction == "KeyA") {
     event.preventDefault();
@@ -242,14 +236,6 @@ function startPlayerAttack() {
 }
 
 function updatePlayer(deltaTime) {
-  // STEPS:
-  // 1. Change velocityX based on left and right input.
-  // 2. Change x using velocityX multiplied by deltaTime.
-  // 3. Add gravity to velocityY and change y using velocityY multiplied by deltaTime.
-  // 4. If jump is pressed while grounded, give velocityY a negative jump value.
-  // 5. Check the Knight rectangle against every platform rectangle.
-  // 6. Stop downward movement and set isGrounded when landing on a platform.
-  // 7. If the Knight touches an enemy, use the sword-slash input or send an enemy attack.
   if (playerVisual.isAttacking) {
     playerVisual.animationTimer += deltaTime;
     if (playerVisual.animationTimer >= animationFrameDuration) {
@@ -315,12 +301,6 @@ function updatePlayer(deltaTime) {
 }
 
 function updateEnemies(deltaTime) {
-  // STEPS:
-  // 1. Loop through the three enemies in levelData.enemies.
-  // 2. Move or animate each enemy locally on the canvas.
-  // 3. Check whether an enemy touches the Knight.
-  // 4. Call sendAction("enemy-attack") only when the collision rule says it should attack.
-
   let playerWidth = 80;
   let enemyWidth = 70;
   let enemyCollisionHeight = 40;
@@ -405,15 +385,6 @@ function updateEnemies(deltaTime) {
 }
 
 function drawFrame() {
-  // STEPS:
-  // 1. Call clearRect to remove the previous frame.
-  // 2. Draw the dark-fantasy background.
-  // 3. Loop through the platforms and choose the correct platform image.
-  // 4. Convert each platform's world position into screen coordinates.
-  // 5. Draw visible platform images, or use rectangles while images load.
-  // 6. Draw the Knight at playerVisual.x and playerVisual.y.
-  // 7. Draw each living enemy at its local visual position.
-  // 8. Draw a win or lose overlay when gameState.gameWon or gameState.gameOver is true.
   let canvas = document.querySelector("#game-canvas");
   let context = canvas.getContext("2d");
   context.clearRect(0, 0, canvas.width, canvas.height);
@@ -518,13 +489,6 @@ function drawFrame() {
 }
 
 function gameLoop(timestamp) {
-  // STEPS:
-  // 1. Store the previous timestamp outside this function.
-  // 2. Calculate deltaTime as the seconds between timestamps.
-  // 3. Call updatePlayer(deltaTime).
-  // 4. Call updateEnemies(deltaTime).
-  // 5. Call drawFrame().
-  // 6. Request the next frame with window.requestAnimationFrame(gameLoop).
   let deltaTime;
   if (previousTimestamp == 0) {
     previousTimestamp = timestamp;
@@ -540,10 +504,6 @@ function gameLoop(timestamp) {
 }
 
 function drawPlaceholder() {
-  // STEPS:
-  // 1. Keep this temporary drawing code while building the game loop.
-  // 2. Replace it with the real background, platform, Knight, and enemy drawing.
-  // 3. Remove this function after drawFrame is working.
   const canvas = document.querySelector("#game-canvas");
   const context = canvas?.getContext("2d");
   if (!context) return;

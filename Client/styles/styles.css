@@ -1,7 +1,3 @@
-/* STEPS:
-   1. Keep shared colors in :root variables.
-   2. Change these values to match the dark-fantasy mood.
-   3. Use var(--variable-name) everywhere else instead of repeating color codes. */
 :root {
   --background-color: #111018;
   --panel-color: #242032;
@@ -9,19 +5,11 @@
   --accent-color: #b74b4b;
 }
 
-/* STEPS:
-   1. Use box-sizing so padding does not unexpectedly change element sizes.
-   2. Add a media query when the mobile layout needs different spacing.
-   3. Test the page at both a desktop width and a phone width. */
 * {
   box-sizing: border-box;
 }
 
 body {
-  /* STEPS:
-     1. Choose a readable fantasy-style font or a safe system font.
-     2. Add a background image only if it does not make the text difficult to read.
-     3. Adjust margin and padding after the page elements are complete. */
   margin: 0;
   min-width: 320px;
   background: var(--background-color);
@@ -30,20 +18,12 @@ body {
 }
 
 #game-app {
-  /* STEPS:
-     1. Add max-width so the game does not become too wide on large monitors.
-     2. Use margin: 0 auto to center the game container.
-     3. Keep enough padding so controls do not touch the screen edge. */
   min-height: 100vh;
   padding: 2rem;
   text-align: center;
 }
 
 #game-canvas {
-  /* STEPS:
-     1. Keep the canvas internal width and height at 960 by 540 in HTML.
-     2. Use CSS width to make it fit smaller screens.
-     3. Add a border or shadow so the game area is easy to see. */
   display: block;
   width: min(100%, 960px);
   height: auto;
@@ -51,12 +31,6 @@ body {
   border: 2px solid var(--accent-color);
   background: #1b1825;
 }
-
-/* STEPS:
-   1. Add styles for #start-game-button and the future attack/restart buttons.
-   2. Add a readable panel style for #player-status and #game-status.
-   3. Add a distinct class for win and lose messages.
-   4. Make buttons large enough to use on a touchscreen. */
 
 #game-controls {
   display: flex;
