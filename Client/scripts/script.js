@@ -295,12 +295,23 @@ function updateEnemies(deltaTime) {
     skeletonVisual.velocityY = -enemyJumpPower;
   }
   if (skeletonVisual.isJumping) {
+    let worldPosition = skeletonVisual.x - playerVisual.x;
+    let jumpSpeed = 180;
+    if (worldPosition > 0) {
+      skeletonVisual.x -= jumpSpeed * deltaTime;
+    } else if (worldPosition < 0) {
+      skeletonVisual.x += jumpSpeed * deltaTime;
+    }
+
     let previousBottom = skeletonVisual.y + enemyCollisionHeight;
     skeletonVisual.velocityY += gravity * deltaTime;
     skeletonVisual.y += skeletonVisual.velocityY * deltaTime;
     let currentBottom = skeletonVisual.y + enemyCollisionHeight;
     levelData.platforms.forEach((platform) => {
-      if (skeletonVisual.x < platform.width && skeletonVisual.x + enemyWidth) {
+      if (
+        skeletonVisual.x < platform.xPosition &&
+        platform.xPosition > skeletonVisual.x + enemyWidth
+      ) {
         if (
           skeletonVisual.velocityY >= 0 &&
           previousBottom <= platform.yPosition &&
