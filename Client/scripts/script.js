@@ -280,6 +280,8 @@ function updateEnemies(deltaTime) {
   // 2. Move or animate each enemy locally on the canvas.
   // 3. Check whether an enemy touches the Knight.
   // 4. Call sendAction("enemy-attack") only when the collision rule says it should attack.
+  let enemyWidth = 70;
+  let enemyCollisionHeight = 40;
   let skeletonData = levelData.enemies[2];
   let skeletonVisual = enemyVisuals[2];
   if (!skeletonData.alive) {
@@ -288,8 +290,16 @@ function updateEnemies(deltaTime) {
   let distance = Math.abs(playerVisual.x - skeletonVisual.x);
   let skeletonTriggerDistance = 250;
   if (distance <= skeletonTriggerDistance && !skeletonVisual.isJumping) {
-    console.log(skeletonData);
-    console.log("The skeleton jumps");
+    skeletonVisual.isJumping = true;
+    let enemyJumpPower = 450;
+    skeletonVisual.velocityY = -enemyJumpPower;
+  }
+  if (skeletonVisual.isJumping) {
+    let previousBottom = skeletonVisual.y + enemyCollisionHeight;
+    skeletonVisual.velocityY += gravity * deltaTime;
+    skeletonVisual.y += skeletonVisual.velocityY * deltaTime;
+    let currentBottom = skeletonVisual.y + enemyCollisionHeight;
+    levelData.platforms.forEach((platform) => {});
   }
 }
 
