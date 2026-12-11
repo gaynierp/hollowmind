@@ -13,6 +13,7 @@ const jumpPower = 550;
 const playerRange = 130;
 const gAttackRange = 90;
 const sAttackRange = 120;
+const sAttackVerticalRange = 80;
 
 const animationFrameDuration = 0.1;
 const idleRow = 0;
@@ -357,6 +358,7 @@ function updatePlayer(deltaTime) {
 
 function updateEnemies(deltaTime) {
   let playerWidth = 80;
+  let playerHeight = 120;
   let enemyWidth = 70;
   let enemyCollisionHeight = 40;
   levelData.enemies.forEach((enemy, index) => {
@@ -378,11 +380,18 @@ function updateEnemies(deltaTime) {
         visualEnemy.attackCooldown = 0;
       }
       let playerCenter = playerVisual.x + playerWidth / 2;
+      let playerCenterY = playerVisual.y + playerHeight / 2;
       let enemyCenter = visualEnemy.x + enemyWidth / 2;
+      let enemyCenterY = visualEnemy.y + enemyCollisionHeight / 2;
       let enemyDistance = Math.abs(enemyCenter - playerCenter);
+      let enemyVerticalDistance = Math.abs(enemyCenterY - playerCenterY);
 
       if (index == 2) {
-        if (enemyDistance <= sAttackRange && visualEnemy.attackCooldown <= 0) {
+        if (
+          enemyDistance <= sAttackRange &&
+          enemyVerticalDistance <= sAttackVerticalRange &&
+          visualEnemy.attackCooldown <= 0
+        ) {
           sendAction("skeleton-attack");
           visualEnemy.attackCooldown = 1;
         }
