@@ -12,6 +12,7 @@ const jumpPower = 550;
 
 const playerRange = 130;
 const gAttackRange = 90;
+const gAttackVerticalRange = 80;
 const sAttackRange = 120;
 const sAttackVerticalRange = 80;
 
@@ -19,6 +20,10 @@ const animationFrameDuration = 0.1;
 const idleRow = 0;
 const attackRow = 1;
 const jumpRow = 2;
+const enemyAttackRow = 1;
+const enemyJumpRow = 2;
+const goblinPatrolDistance = 140;
+const goblinPatrolSpeed = 80;
 const knightDrawWidth = 120;
 const knightDrawHeight = 120;
 const knightDrawOffsetX = -20;
@@ -132,7 +137,8 @@ async function startGame() {
 
 function initializeEnemyVisuals() {
   enemyVisuals = [];
-  levelData.enemies.forEach((enemy) => {
+  levelData.enemies.forEach((enemy, index) => {
+    const isGoblin = index < 2;
     enemyVisuals.push({
       x: enemy.xPosition,
       y: enemy.yPosition,
@@ -143,6 +149,11 @@ function initializeEnemyVisuals() {
       animationFrame: 0,
       animationTimer: 0,
       isAttacking: false,
+      patrolMinX: enemy.xPosition - goblinPatrolDistance,
+      patrolMaxX: enemy.xPosition + goblinPatrolDistance,
+      patrolDirection: 1,
+      patrolSpeed: goblinPatrolSpeed,
+      facing: isGoblin ? 1 : -1,
     });
   });
 }
@@ -364,15 +375,51 @@ function updateEnemies(deltaTime) {
   levelData.enemies.forEach((enemy, index) => {
     let visualEnemy = enemyVisuals[index];
     if (enemy.alive) {
-      visualEnemy.animationTimer += deltaTime;
-      if (visualEnemy.animationTimer >= animationFrameDuration) {
-        visualEnemy.animationTimer = 0;
-        visualEnemy.animationFrame += 1;
+      if (index < 2 && !visualEnemy.isAttacking) {
+        visualEnemy.x +=
+          visualEnemy.patrolDirection * visualEnemy.patrolSpeed * deltaTime;
+
+        if (visualEnemy.x >= visualEnemy.patrolMaxX) {
+          visualEnemy.x = visualEnemy.patrolMaxX;
+          visualEnemy.patrolDirection = -1;
+        } else if (visualEnemy.x <= visualEnemy.patrolMinX) {
+          visualEnemy.x = visualEnemy.patrolMinX;
+          visualEnemy.patrolDirection = 1;
+        }
+
+        visualEnemy.facing = visualEnemy.patrolDirection === 1 ? 1 : -1;
       }
-      if (visualEnemy.animationFrame > 5) {
+
+      if (visualEnemy.isAttacking) {
+        visualEnemy.animationRow = enemyAttackRow;
+        visualEnemy.animationTimer += deltaTime;
+        if (visualEnemy.animationTimer >= animationFrameDuration) {
+          visualEnemy.animationTimer = 0;
+          visualEnemy.animationFrame += 1;
+        }
+        if (visualEnemy.animationFrame > 5) {
+          visualEnemy.isAttacking = false;
+          visualEnemy.animationRow = idleRow;
+          visualEnemy.animationFrame = 0;
+        }
+      } else if (visualEnemy.isJumping) {
+        visualEnemy.animationRow = enemyJumpRow;
+        visualEnemy.animationTimer += deltaTime;
+        if (visualEnemy.animationTimer >= animationFrameDuration) {
+          visualEnemy.animationTimer = 0;
+          visualEnemy.animationFrame = Math.min(
+            visualEnemy.animationFrame + 1,
+            5,
+          );
+        }
+      } else {
         visualEnemy.animationRow = idleRow;
-        visualEnemy.animationFrame = 0;
-        visualEnemy.animationTimer = 0;
+        visualEnemy.animationTimer += deltaTime;
+        if (visualEnemy.animationTimer >= animationFrameDuration) {
+          visualEnemy.animationTimer = 0;
+          visualEnemy.animationFrame =
+            (visualEnemy.animationFrame + 1) % 6;
+        }
       }
       if (visualEnemy.attackCooldown > 0) {
         visualEnemy.attackCooldown -= deltaTime;
@@ -393,13 +440,22 @@ function updateEnemies(deltaTime) {
           visualEnemy.attackCooldown <= 0
         ) {
           sendAction("skeleton-attack");
+          visualEnemy.isAttacking = true;
+          visualEnemy.animationRow = enemyAttackRow;
+          visualEnemy.animationFrame = 0;
+          visualEnemy.animationTimer = 0;
           visualEnemy.attackCooldown = 1;
         }
       } else if (
         enemyDistance <= gAttackRange &&
+        enemyVerticalDistance <= gAttackVerticalRange &&
         visualEnemy.attackCooldown <= 0
       ) {
         sendAction("goblin-attack");
+        visualEnemy.isAttacking = true;
+        visualEnemy.animationRow = enemyAttackRow;
+        visualEnemy.animationFrame = 0;
+        visualEnemy.animationTimer = 0;
         visualEnemy.attackCooldown = 1;
       }
     }
@@ -414,6 +470,10 @@ function updateEnemies(deltaTime) {
       skeletonVisual.isJumping = true;
       let enemyJumpPower = 450;
       skeletonVisual.velocityY = -enemyJumpPower;
+      skeletonVisual.isAttacking = false;
+      skeletonVisual.animationRow = enemyJumpRow;
+      skeletonVisual.animationFrame = 0;
+      skeletonVisual.animationTimer = 0;
     }
     if (skeletonVisual.isJumping) {
       let worldPosition = skeletonVisual.x - playerVisual.x;
@@ -441,6 +501,9 @@ function updateEnemies(deltaTime) {
             skeletonVisual.y = platform.yPosition - enemyCollisionHeight;
             skeletonVisual.velocityY = 0;
             skeletonVisual.isJumping = false;
+            skeletonVisual.animationRow = idleRow;
+            skeletonVisual.animationFrame = 0;
+            skeletonVisual.animationTimer = 0;
           }
         }
       });
@@ -557,17 +620,35 @@ function drawFrame() {
     const enemyScreenY =
       visualEnemy.y + enemyCollisionHeight - enemyHeight - camera.y;
 
-    context.drawImage(
-      enemyImage,
-      visualEnemy.animationFrame * 256,
-      0,
-      256,
-      256,
-      enemyScreenX,
-      enemyScreenY,
-      enemyWidth,
-      enemyHeight,
-    );
+    context.save();
+    if (visualEnemy.facing === 1) {
+      context.translate(enemyScreenX + enemyWidth, enemyScreenY);
+      context.scale(-1, 1);
+      context.drawImage(
+        enemyImage,
+        visualEnemy.animationFrame * 256,
+        visualEnemy.animationRow * 256,
+        256,
+        256,
+        0,
+        0,
+        enemyWidth,
+        enemyHeight,
+      );
+    } else {
+      context.drawImage(
+        enemyImage,
+        visualEnemy.animationFrame * 256,
+        visualEnemy.animationRow * 256,
+        256,
+        256,
+        enemyScreenX,
+        enemyScreenY,
+        enemyWidth,
+        enemyHeight,
+      );
+    }
+    context.restore();
   });
 }
 
