@@ -10,6 +10,7 @@ const movementSpeed = 250;
 const gravity = 1000;
 const jumpPower = 550;
 
+const playerRange = 130;
 const gAttackRange = 90;
 const sAttackRange = 120;
 
@@ -226,12 +227,26 @@ function updateInput(event, isPressed) {
 }
 
 function startPlayerAttack() {
-  if (!playerVisual.isAttacking) {
-    playerVisual.isAttacking = true;
-    playerVisual.animationRow = attackRow;
-    playerVisual.animationFrame = 0;
-    playerVisual.animationTimer = 0;
+  if (playerVisual.isAttacking || !gameState) return;
+
+  const targetIndex = levelData.enemies.findIndex((enemy) => enemy.alive);
+  const targetVisual = enemyVisuals[targetIndex];
+
+  if (!targetVisual) return;
+
+  const playerCenter = playerVisual.x + 80 / 2;
+  const enemyCenter = targetVisual.x + 70 / 2;
+  const distanceToTarget = Math.abs(enemyCenter - playerCenter);
+
+  playerVisual.isAttacking = true;
+  playerVisual.animationRow = attackRow;
+  playerVisual.animationFrame = 0;
+  playerVisual.animationTimer = 0;
+
+  if (distanceToTarget <= playerRange) {
     sendAction("attack");
+  } else {
+    console.log("The enemy is out of sword range.");
   }
 }
 
