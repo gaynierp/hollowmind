@@ -18,6 +18,9 @@ const movementSpeed = 250;
 const gravity = 1000;
 const jumpPower = 550;
 
+const gAttackRange = 90;
+const sAttackRange = 120;
+
 // STEPS:
 // 1. Use x and y for the Knight's canvas position.
 // 2. Use velocityX for left/right movement.
@@ -141,6 +144,7 @@ async function startGame() {
       y: enemy.yPosition,
       velocityY: 0,
       isJumping: false,
+      attackCooldown: 0,
     });
   });
   updatePlayerStatus();
@@ -280,8 +284,33 @@ function updateEnemies(deltaTime) {
   // 2. Move or animate each enemy locally on the canvas.
   // 3. Check whether an enemy touches the Knight.
   // 4. Call sendAction("enemy-attack") only when the collision rule says it should attack.
+  let playerWidth = 80;
   let enemyWidth = 70;
   let enemyCollisionHeight = 40;
+  levelData.enemies.forEach((enemy, index) => {
+    let visualEnemy = enemyVisuals[index];
+    if (!enemy.alive) {
+      if (visualEnemy.attackCooldown > 0) {
+        visualEnemy.attackCooldown -= deltaTime;
+      } else if (visualEnemy.attackCooldown < 0) {
+        visualEnemy.attackCooldown = 0;
+      }
+      let playerCenter = playerVisual.x + playerWidth / 2;
+      let enemyCenter = visualEnemy.x + enemyWidth / 2;
+      let enemyDistance = Math.abs(enemyCenter - playerCenter);
+
+      if (index == 3) {
+        if (enemyDistance <= sAttackRange && visualEnemy.attackCooldown <= 0) {
+          sendAction("skeleton-attack");
+          visualEnemy.attackCooldown = 1;
+        }
+      } else if (visualEnemy.attackCooldown <= 0) {
+        sendAction("goblin-attack");
+        visualEnemy.attackCooldown = 1;
+      }
+    }
+  });
+
   let skeletonData = levelData.enemies[2];
   let skeletonVisual = enemyVisuals[2];
   if (!skeletonData.alive) {
