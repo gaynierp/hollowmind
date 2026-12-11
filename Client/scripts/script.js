@@ -313,45 +313,44 @@ function updateEnemies(deltaTime) {
 
   let skeletonData = levelData.enemies[2];
   let skeletonVisual = enemyVisuals[2];
-  if (!skeletonData.alive) {
-    return;
-  }
-  let distance = Math.abs(playerVisual.x - skeletonVisual.x);
-  let skeletonTriggerDistance = 250;
-  if (distance <= skeletonTriggerDistance && !skeletonVisual.isJumping) {
-    skeletonVisual.isJumping = true;
-    let enemyJumpPower = 450;
-    skeletonVisual.velocityY = -enemyJumpPower;
-  }
-  if (skeletonVisual.isJumping) {
-    let worldPosition = skeletonVisual.x - playerVisual.x;
-    let jumpSpeed = 180;
-    if (worldPosition > 0) {
-      skeletonVisual.x -= jumpSpeed * deltaTime;
-    } else if (worldPosition < 0) {
-      skeletonVisual.x += jumpSpeed * deltaTime;
+  if (skeletonData.alive) {
+    let distance = Math.abs(playerVisual.x - skeletonVisual.x);
+    let skeletonTriggerDistance = 250;
+    if (distance <= skeletonTriggerDistance && !skeletonVisual.isJumping) {
+      skeletonVisual.isJumping = true;
+      let enemyJumpPower = 450;
+      skeletonVisual.velocityY = -enemyJumpPower;
     }
-
-    let previousBottom = skeletonVisual.y + enemyCollisionHeight;
-    skeletonVisual.velocityY += gravity * deltaTime;
-    skeletonVisual.y += skeletonVisual.velocityY * deltaTime;
-    let currentBottom = skeletonVisual.y + enemyCollisionHeight;
-    levelData.platforms.forEach((platform) => {
-      if (
-        skeletonVisual.x < platform.xPosition + platform.width &&
-        skeletonVisual.x + enemyWidth > platform.xPosition
-      ) {
-        if (
-          skeletonVisual.velocityY >= 0 &&
-          previousBottom <= platform.yPosition &&
-          currentBottom >= platform.yPosition
-        ) {
-          skeletonVisual.y = platform.yPosition - enemyCollisionHeight;
-          skeletonVisual.velocityY = 0;
-          skeletonVisual.isJumping = false;
-        }
+    if (skeletonVisual.isJumping) {
+      let worldPosition = skeletonVisual.x - playerVisual.x;
+      let jumpSpeed = 180;
+      if (worldPosition > 0) {
+        skeletonVisual.x -= jumpSpeed * deltaTime;
+      } else if (worldPosition < 0) {
+        skeletonVisual.x += jumpSpeed * deltaTime;
       }
-    });
+
+      let previousBottom = skeletonVisual.y + enemyCollisionHeight;
+      skeletonVisual.velocityY += gravity * deltaTime;
+      skeletonVisual.y += skeletonVisual.velocityY * deltaTime;
+      let currentBottom = skeletonVisual.y + enemyCollisionHeight;
+      levelData.platforms.forEach((platform) => {
+        if (
+          skeletonVisual.x < platform.xPosition + platform.width &&
+          skeletonVisual.x + enemyWidth > platform.xPosition
+        ) {
+          if (
+            skeletonVisual.velocityY >= 0 &&
+            previousBottom <= platform.yPosition &&
+            currentBottom >= platform.yPosition
+          ) {
+            skeletonVisual.y = platform.yPosition - enemyCollisionHeight;
+            skeletonVisual.velocityY = 0;
+            skeletonVisual.isJumping = false;
+          }
+        }
+      });
+    }
   }
 }
 
