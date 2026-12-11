@@ -34,10 +34,9 @@ public class Game
         {
             "attack" => PlayerAttackFirstLivingEnemy(),
             "enemy-attack" => EnemyAttackFirstLivingEnemy(),
-            "goblin-1-attack" => EnemyAttackByName("Goblin 1"),
-            "goblin-2-attack" => EnemyAttackByName("Goblin 2"),
+            "goblin-attack" => GoblinAttackFirstLivingGoblin(),
             "skeleton-attack" => EnemyAttackByName("Skeleton 1"),
-            _ => "Unknown action. Use attack, goblin-1-attack, goblin-2-attack, or skeleton-attack."
+            _ => "Unknown action. Use attack, goblin-attack, or skeleton-attack."
         };
 
         _gameState.UpdateState();
@@ -85,6 +84,16 @@ public class Game
 
         return targetEnemy is null
             ? "All enemies are defeated."
+            : _combatSystem.EnemyAttack(targetEnemy, _gameState.Player);
+    }
+
+    private string GoblinAttackFirstLivingGoblin()
+    {
+        Enemy? targetEnemy = _gameState!.Enemies
+            .FirstOrDefault(enemy => enemy is GoblinEnemy && enemy.IsAlive());
+
+        return targetEnemy is null
+            ? "All Goblins are defeated."
             : _combatSystem.EnemyAttack(targetEnemy, _gameState.Player);
     }
 

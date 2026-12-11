@@ -289,7 +289,7 @@ function updateEnemies(deltaTime) {
   let enemyCollisionHeight = 40;
   levelData.enemies.forEach((enemy, index) => {
     let visualEnemy = enemyVisuals[index];
-    if (!enemy.alive) {
+    if (enemy.alive) {
       if (visualEnemy.attackCooldown > 0) {
         visualEnemy.attackCooldown -= deltaTime;
       } else if (visualEnemy.attackCooldown < 0) {
@@ -299,12 +299,15 @@ function updateEnemies(deltaTime) {
       let enemyCenter = visualEnemy.x + enemyWidth / 2;
       let enemyDistance = Math.abs(enemyCenter - playerCenter);
 
-      if (index == 3) {
+      if (index == 2) {
         if (enemyDistance <= sAttackRange && visualEnemy.attackCooldown <= 0) {
           sendAction("skeleton-attack");
           visualEnemy.attackCooldown = 1;
         }
-      } else if (visualEnemy.attackCooldown <= 0) {
+      } else if (
+        enemyDistance <= gAttackRange &&
+        visualEnemy.attackCooldown <= 0
+      ) {
         sendAction("goblin-attack");
         visualEnemy.attackCooldown = 1;
       }
