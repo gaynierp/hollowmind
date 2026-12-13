@@ -1,4 +1,5 @@
-const API_BASE_URL = "http://localhost:5275/api/game";
+const API_BASE_URL =
+  "https://hollowmind-api.delightfulpond-a963789f.eastus.azurecontainerapps.io/api/game";
 
 const inputState = {
   left: false,
