@@ -1,10 +1,23 @@
 # .NET build output
 **/bin/
 **/obj/
-**/*.zip
 **/publish/
+**/TestResults/
+*.user
+*.suo
 
-# Local VS Code files
+# Frontend dependencies and generated files
+**/node_modules/
+**/dist/
+
+# Archives are not source; keep the project directories as the source of truth.
+*.zip
+
+# Local editor and operating system files
 .vscode/*
 !.vscode/settings.json
+.vs/
+.idea/
+.DS_Store
+Thumbs.db
 
